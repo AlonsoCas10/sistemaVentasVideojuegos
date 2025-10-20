@@ -1,19 +1,26 @@
-<!-- pago.html -->
 <form method="post" action="{{ url_for('pago') }}" onsubmit="return validarFormulario()">
+    <label>Método de pago:</label>
+    <div>
+        <input type="radio" name="metodo_pago" value="tarjeta" checked onchange="togglePago()"> Tarjeta
+        <input type="radio" name="metodo_pago" value="qr" onchange="togglePago()"> Yape / Plin
+    </div>
+
     <label for="nombre">Nombre del titular</label>
     <input type="text" name="nombre" id="nombre" required>
 
     <label for="email">Correo electrónico</label>
     <input type="email" name="email" id="email" placeholder="correo@ejemplo.com" required>
 
-    <label for="tarjeta">Número de tarjeta</label>
-    <input type="text" name="tarjeta" id="tarjeta" maxlength="16" required>
+    <div id="camposTarjeta">
+        <label for="tarjeta">Número de tarjeta</label>
+        <input type="text" name="tarjeta" id="tarjeta" maxlength="16">
 
-    <label for="expiracion">Fecha de expiración (MM/AA)</label>
-    <input type="text" name="expiracion" id="expiracion" placeholder="MM/AA" required>
+        <label for="expiracion">Fecha de expiración (MM/AA)</label>
+        <input type="text" name="expiracion" id="expiracion" placeholder="MM/AA">
 
-    <label for="cvv">CVV</label>
-    <input type="password" name="cvv" id="cvv" maxlength="4" required>
+        <label for="cvv">CVV</label>
+        <input type="password" name="cvv" id="cvv" maxlength="4">
+    </div>
 
     <div class="botones">
         <a href="{{ url_for('carrito') }}" class="cancelar">⬅️ Cancelar</a>
@@ -22,30 +29,19 @@
 </form>
 
 <script>
+    function togglePago() {
+        const metodo = document.querySelector('input[name="metodo_pago"]:checked').value;
+        const campos = document.getElementById("camposTarjeta");
+        campos.style.display = metodo === "tarjeta" ? "block" : "none";
+    }
+
     function validarFormulario() {
+        const metodo = document.querySelector('input[name="metodo_pago"]:checked').value;
         const nombre = document.getElementById("nombre").value.trim();
         const correo = document.getElementById("email").value.trim();
-        const tarjeta = document.getElementById("tarjeta").value.trim();
-        const expiracion = document.getElementById("expiracion").value.trim();
-        const cvv = document.getElementById("cvv").value.trim();
 
         if (!/^\S+@\S+\.\S+$/.test(correo)) {
             alert("Correo inválido.");
-            return false;
-        }
-
-        if (!/^\d{16}$/.test(tarjeta)) {
-            alert("El número de tarjeta debe tener 16 dígitos.");
-            return false;
-        }
-
-        if (!/^\d{2}\/\d{2}$/.test(expiracion)) {
-            alert("Formato inválido para expiración.");
-            return false;
-        }
-
-        if (!/^\d{3,4}$/.test(cvv)) {
-            alert("CVV inválido.");
             return false;
         }
 
@@ -54,7 +50,29 @@
             return false;
         }
 
+        if (metodo === "tarjeta") {
+            const tarjeta = document.getElementById("tarjeta").value.trim();
+            const expiracion = document.getElementById("expiracion").value.trim();
+            const cvv = document.getElementById("cvv").value.trim();
+
+            if (!/^\d{16}$/.test(tarjeta)) {
+                alert("El número de tarjeta debe tener 16 dígitos.");
+                return false;
+            }
+
+            if (!/^\d{2}\/\d{2}$/.test(expiracion)) {
+                alert("Formato inválido para expiración.");
+                return false;
+            }
+
+            if (!/^\d{3,4}$/.test(cvv)) {
+                alert("CVV inválido.");
+                return false;
+            }
+        }
+
         return true;
     }
-</script>
 
+    togglePago(); // inicializa correctamente
+</script>

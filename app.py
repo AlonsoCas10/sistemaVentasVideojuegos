@@ -1,20 +1,25 @@
 from flask import Flask, render_template, request, redirect, session, flash, url_for
 from flask_mail import Mail, Message
+from dotenv import load_dotenv   # importa load_dotenv
 import os
 import re
+
+# Cargar las variables desde el archivo .env
+load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.urandom(24)
 
-# Configuración de Flask-Mail
-app.config['MAIL_SERVER'] = 'smtp.gmail.com'
-app.config['MAIL_PORT'] = 587
-app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'andretellos@gmail.com'
-app.config['MAIL_PASSWORD'] = 'unbm vsnd otld oeka'  # Considera usar variable de entorno
-app.config['MAIL_DEFAULT_SENDER'] = 'andretellos@gmail.com'
+# Configuración de Flask-Mail con variables seguras
+app.config['MAIL_SERVER'] = os.getenv('MAIL_SERVER')
+app.config['MAIL_PORT'] = int(os.getenv('MAIL_PORT', 587))
+app.config['MAIL_USE_TLS'] = os.getenv('MAIL_USE_TLS') == 'True'
+app.config['MAIL_USERNAME'] = os.getenv('MAIL_USERNAME')
+app.config['MAIL_PASSWORD'] = os.getenv('MAIL_PASSWORD')
+app.config['MAIL_DEFAULT_SENDER'] = os.getenv('MAIL_DEFAULT_SENDER')
 
 mail = Mail(app)
+
 
 def juegos_disponibles():
     return [
@@ -104,22 +109,25 @@ def pago():
     if request.method == 'POST':
         nombre = request.form.get('nombre', '').strip()
         correo = request.form.get('email', '').strip()
-        tarjeta = request.form.get('tarjeta', '').strip()
-        cvv = request.form.get('cvv', '').strip()
-        vencimiento = request.form.get('expiracion', '').strip()
-
+        metodo = request.form.get('metodo_pago')
         errores = []
 
         if not nombre:
             errores.append("El nombre es obligatorio.")
-        if not re.fullmatch(r'\d{16}', tarjeta):
-            errores.append("El número de tarjeta debe tener 16 dígitos.")
-        if not re.fullmatch(r'\d{2}/\d{2}', vencimiento):
-            errores.append("La fecha de expiración debe tener formato MM/AA.")
-        if not re.fullmatch(r'\d{3,4}', cvv):
-            errores.append("El CVV debe tener 3 o 4 dígitos.")
         if not re.fullmatch(r"[^@]+@[^@]+\.[^@]+", correo):
             errores.append("Correo electrónico inválido.")
+
+        if metodo == 'tarjeta':
+            tarjeta = request.form.get('tarjeta', '').strip()
+            cvv = request.form.get('cvv', '').strip()
+            vencimiento = request.form.get('expiracion', '').strip()
+
+            if not re.fullmatch(r'\d{16}', tarjeta):
+                errores.append("El número de tarjeta debe tener 16 dígitos.")
+            if not re.fullmatch(r'\d{2}/\d{2}', vencimiento):
+                errores.append("La fecha de expiración debe tener formato MM/AA.")
+            if not re.fullmatch(r'\d{3,4}', cvv):
+                errores.append("El CVV debe tener 3 o 4 dígitos.")
 
         if errores:
             for error in errores:
@@ -127,21 +135,23 @@ def pago():
             total = sum(float(j['precio']) * j['cantidad'] for j in carrito)
             return render_template('pago.html', carrito=carrito, total=total)
 
+        # Enviar correo de confirmación
         try:
             total = sum(float(j['precio']) * j['cantidad'] for j in carrito)
             lista_juegos = '\n'.join(f"- {j['nombre']} x{j['cantidad']} (S/ {j['precio']})" for j in carrito)
+            tipo_pago = "Tarjeta" if metodo == 'tarjeta' else "QR (Yape/Plin)"
 
             mensaje = Message(
                 subject="🎮 Confirmación de compra - GameZone",
                 recipients=[correo],
-                body=f"¡Hola {nombre}!\n\nGracias por tu compra en GameZone. Aquí está el resumen:\n\n{lista_juegos}\n\nTotal: S/ {total:.2f}\n\n¡Que disfrutes tus juegos!"
+                body=f"¡Hola {nombre}!\n\nGracias por tu compra en GameZone usando {tipo_pago}.\n\nResumen del pedido:\n{lista_juegos}\n\nTotal: S/ {total:.2f}\n\n¡Que disfrutes tus juegos!"
             )
             mail.send(mensaje)
         except Exception as e:
             flash(f"⚠️ No se pudo enviar el correo: {str(e)}")
 
         session.pop('carrito', None)
-        return render_template('confirmacion.html', nombre=nombre)
+        return render_template('confirmacion.html', nombre=nombre, metodo=metodo)
 
     total = sum(float(j['precio']) * j['cantidad'] for j in carrito)
     return render_template('pago.html', carrito=carrito, total=total)

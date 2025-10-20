@@ -34,6 +34,23 @@
             border-radius: 6px;
             font-weight: bold;
         }
+        .qrs {
+            margin-top: 40px;
+        }
+        .qrs h2 {
+            color: #33D4C9;
+        }
+        .qrs img {
+            width: 200px;
+            margin: 15px;
+            border-radius: 8px;
+            background-color: #FFFFFF;
+            padding: 10px;
+        }
+        .qrs p {
+            margin: 0;
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -44,6 +61,23 @@
         <p>Tu pago ha sido procesado con éxito.</p>
         <p>Pronto recibirás un correo con los detalles de tu pedido.</p>
         <a href="{{ url_for('catalogo') }}">Volver al Catálogo</a>
+
+        {% if metodo == 'qr' %}
+        <div class="qrs">
+            <h2>💸 También puedes pagar por QR</h2>
+            <p>Escanea cualquiera de estos códigos:</p>
+            <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap;">
+                <div>
+                    <img src="{{ url_for('static', filename='img/qr_yape.png') }}" alt="QR Yape">
+                    <p>Yape</p>
+                </div>
+                <div>
+                    <img src="{{ url_for('static', filename='img/qr_plin.png') }}" alt="QR Plin">
+                    <p>Plin</p>
+                </div>
+            </div>
+        </div>
+        {% endif %}
     </div>
 
 </body>

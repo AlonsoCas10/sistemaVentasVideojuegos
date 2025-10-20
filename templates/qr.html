@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escanea y Paga</title>
+    <style>
+        body { background: #060F1F; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
+        img { width: 300px; margin: 20px auto; border-radius: 10px; }
+        .opciones { margin-top: 40px; }
+        .opciones a {
+            text-decoration: none; padding: 12px 20px; margin: 10px;
+            border-radius: 8px; font-weight: bold; display: inline-block;
+            background-color: #00BCD4; color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>💸 Paga con tu app favorita</h1>
+    <p>Escanea el código con Yape, Plin o Tunki y sube tu comprobante.</p>
+
+    <div>
+        <h3>📱 Yape</h3>
+        <img src="{{ url_for('static', filename='img/qr_yape.png') }}" alt="QR Yape">
+    </div>
+    <div>
+        <h3>📲 Plin</h3>
+        <img src="{{ url_for('static', filename='img/qr_plin.png') }}" alt="QR Plin">
+    </div>
+
+    <div class="opciones">
+        <a href="{{ url_for('catalogo') }}">⬅️ Volver al catálogo</a>
+    </div>
+</body>
+</html>
